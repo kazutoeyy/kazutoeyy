@@ -1,0 +1,35 @@
+name: Update the stars and statistics
+
+on:
+  schedule:
+    - cron: "17 20 * * 0" # Monday 03:17 in Vietnam
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stars
+
+jobs:
+  stars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install numpy==2.4.6 pillow==12.2.0
+      - run: python scripts/test_update_stars.py
+      - run: python scripts/update_stars.py # on failure nothing is committed and the last good image stays
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit if the picture changed
+        run: |
+          git add README.md assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the stars"
+          git push
