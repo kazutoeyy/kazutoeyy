@@ -36,11 +36,14 @@ def draw(login, counts):
     for w in (bands.WIDE, bands.PHONE):
         files(grid, counts, w)
 
+    # The full address: a relative one goes through a redirect, and Firefox would follow it again for each of the 384 tiles.
+    assets = f"https://raw.githubusercontent.com/{login}/{login}/main/assets"
+
     def tile(url, words, file, view, width):
         words = html.escape(words)
         title = f' title="{words}"' if words else ""  # the tooltip; it also names the link for screen readers
-        return (f'<a href="{html.escape(url)}"{title}><picture><source media="(max-width: 600px)" srcset="assets/{file}-phone.svg#{view}">'
-                f'<img align="top" width="{width}%" src="assets/{file}.svg#{view}" alt=""></picture></a>')
+        return (f'<a href="{html.escape(url)}"{title}><picture><source media="(max-width: 600px)" srcset="{assets}/{file}-phone.svg#{view}">'
+                f'<img align="top" width="{width}%" src="{assets}/{file}.svg#{view}" alt=""></picture></a>')
 
     rows = []
     for r, (start, total, days) in enumerate(grid):

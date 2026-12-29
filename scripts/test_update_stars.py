@@ -31,5 +31,6 @@ assert min(window({date(2026, 1, 1) + timedelta(i): 0 for i in range(366)})) == 
 starfield.files = lambda *_: None  # the page only, no pictures
 page = starfield.draw("me", {date(2026, 1, 1) + timedelta(i): i for i in range(34)})  # up to 3 February
 assert page.count("<img") == 12 * 32 and 'from=2026-02-03&amp;to=2026-02-03" title="3 February 2026: 33 contributions"' in page
+assert page.count("https://raw.githubusercontent.com/me/me/main/assets/calendar") == 2 * 12 * 32
 assert "1 January 2026: no contributions" in page and "2 January 2026: 1 contribution\"" in page and "4 February" not in page
 print("ok")
